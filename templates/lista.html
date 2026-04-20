@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Opiniones — s.satisfy{% endblock %}
+{% block head %}
+<style>
+.filters{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;align-items:center}
+.filter-input{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 14px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;outline:none}
+.filter-input:focus{border-color:var(--pink)}
+.filter-input::placeholder{color:var(--muted)}
+select.filter-input option{background:var(--bg3)}
+.count-badge{font-size:12px;color:var(--muted);margin-left:auto}
+.score-num{font-family:'Playfair Display',serif;font-size:18px;font-weight:700}
+.action-btn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;padding:4px 8px;border-radius:4px;transition:.2s}
+.action-btn:hover{color:var(--red);background:rgba(239,68,68,.1)}
+.empty-wrap{text-align:center;padding:64px;color:var(--muted)}
+.empty-wrap .icon{font-size:48px;opacity:.2;margin-bottom:12px}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start">
+  <div>
+    <h1 class="page-title">Todas las <span>Opiniones</span></h1>
+    <p class="page-sub">Historial completo de comunicaciones analizadas</p>
+  </div>
+  <a href="/nueva" class="btn btn-pink">+ Nueva</a>
+</div>
+
+<form method="GET" action="/lista">
+  <div class="filters">
+    <input class="filter-input" name="filtro" placeholder="🔍 Buscar..." value="{{ filtro }}" style="min-width:220px">
+    <select class="filter-input" name="sentimiento">
+      <option value="">Todos los sentimientos</option>
+      {% for s in ['Muy Positivo','Positivo','Neutro','Negativo','Muy Negativo'] %}
+      <option {% if sentimiento==s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <select class="filter-input" name="categoria">
+      <option value="">Todas las categorías</option>
+      {% for c in ['Producto','Servicio','Soporte','Precio','Entrega','General'] %}
+      <option {% if categoria==c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-pink">Filtrar</button>
+    {% if filtro or sentimiento or categoria %}
+    <a href="/lista" class="btn btn-ghost">✕ Limpiar</a>
+    {% endif %}
+    <span class="count-badge">{{ opiniones|length }} resultado{% if opiniones|length != 1 %}s{% endif %}</span>
+  </div>
+</form>
+
+<div class="card" style="padding:0;overflow:hidden">
+  {% if opiniones %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Score</th>
+          <th>Fuente</th>
+          <th>Remitente</th>
+          <th>Resumen</th>
+          <th>Sentimiento</th>
+          <th>Categoría</th>
+          <th>Fecha</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for op in opiniones %}
+        <tr>
+          <td>
+            <span class="score-num" style="color:{% if op.score >= 7 %}var(--green){% elif op.score >= 4 %}var(--yellow){% else %}var(--red){% endif %}">
+              {{ op.score|round(1) if op.score else '—' }}
+            </span>
+          </td>
+          <td style="color:var(--muted);font-size:12px">{{ op.fuente }}</td>
+          <td style="color:var(--muted);font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            {{ op.remitente or '—' }}
+          </td>
+          <td style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            <a href="/opinion/{{ op.id }}" style="color:var(--text)">
+              {{ op.resumen or op.contenido[:60] }}
+            </a>
+          </td>
+          <td><span class="pill {{ op.sentimiento|lower|replace(' ','-') if op.sentimiento else '' }}">{{ op.sentimiento or '—' }}</span></td>
+          <td style="font-size:12px;color:var(--muted)">{{ op.categoria or '—' }}</td>
+          <td style="font-size:11px;color:var(--muted);white-space:nowrap">{{ op.fecha[:16] if op.fecha else '—' }}</td>
+          <td>
+            <button class="action-btn" onclick="eliminar({{ op.id }}, this)" title="Eliminar">✕</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-wrap">
+    <div class="icon">◈</div>
+    <p>No se encontraron opiniones.</p>
+    {% if filtro or sentimiento or categoria %}
+    <a href="/lista" style="color:var(--pink);margin-top:8px;display:inline-block">Limpiar filtros</a>
+    {% else %}
+    <a href="/nueva" class="btn btn-pink" style="margin-top:16px;display:inline-flex">Añadir primera opinión</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<script>
+async function eliminar(id, btn) {
+  if (!confirm('¿Eliminar esta opinión?')) return;
+  const r = await fetch(`/api/delete/${id}`, { method: 'DELETE' });
+  if ((await r.json()).ok) btn.closest('tr').remove();
+}
+</script>
+{% endblock %}

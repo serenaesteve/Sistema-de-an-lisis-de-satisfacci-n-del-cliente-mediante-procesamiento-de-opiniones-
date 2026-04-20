@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}s.satisfy{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #1a1a24;
+  --card: #13131c;
+  --border: #1e1e2e;
+  --pink: #E8186D;
+  --pink-dim: rgba(232,24,109,0.12);
+  --pink-glow: rgba(232,24,109,0.25);
+  --text: #e8e8f0;
+  --muted: #6b6b85;
+  --accent: #ff6ba8;
+  --green: #22c55e;
+  --yellow: #f59e0b;
+  --red: #ef4444;
+  --blue: #60a5fa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;min-height:100vh;display:flex}
+a{color:inherit;text-decoration:none}
+
+/* SIDEBAR */
+.sidebar{width:220px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:28px 0;position:fixed;top:0;left:0;z-index:100}
+.logo{padding:0 24px 28px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.logo-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--pink);letter-spacing:-0.5px}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 24px;color:var(--muted);font-size:13px;font-weight:500;transition:all .2s;cursor:pointer;border-left:2px solid transparent}
+.nav-item:hover{color:var(--text);background:var(--pink-dim)}
+.nav-item.active{color:var(--pink);background:var(--pink-dim);border-left-color:var(--pink)}
+.nav-icon{font-size:15px;width:18px;text-align:center}
+.sidebar-bottom{margin-top:auto;padding:16px 24px;border-top:1px solid var(--border)}
+.sidebar-tag{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+
+/* MAIN */
+.main{margin-left:220px;flex:1;padding:36px 40px;min-height:100vh}
+.page-header{margin-bottom:32px}
+.page-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;letter-spacing:-0.5px;line-height:1.1}
+.page-title span{color:var(--pink)}
+.page-sub{color:var(--muted);font-size:13px;margin-top:6px}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px}
+.card-sm{padding:18px 20px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px}
+.stat-value{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;line-height:1}
+.stat-value.pink{color:var(--pink)}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.5px}
+.pill.muy-positivo{background:rgba(34,197,94,.15);color:#22c55e}
+.pill.positivo{background:rgba(96,165,250,.15);color:#60a5fa}
+.pill.neutro{background:rgba(245,158,11,.12);color:#f59e0b}
+.pill.negativo{background:rgba(239,68,68,.15);color:#ef4444}
+.pill.muy-negativo{background:rgba(220,38,38,.15);color:#dc2626}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-pink{background:var(--pink);color:#fff}
+.btn-pink:hover{background:#c91460;box-shadow:0 4px 20px var(--pink-glow)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--pink)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:12px 14px;border-bottom:1px solid rgba(30,30,46,.5);font-size:13px;vertical-align:middle}
+tr:last-child td{border:none}
+tr:hover td{background:rgba(232,24,109,.04)}
+
+/* MISC */
+.score-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:6px}
+.score-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--accent));border-radius:2px;transition:width .6s ease}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot.verde{background:var(--green)}
+.dot.amarillo{background:var(--yellow)}
+.dot.rojo{background:var(--red)}
+.dot.azul{background:var(--blue)}
+.dot.rosa{background:var(--pink)}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-title">s.satisfy</div>
+    <div class="logo-sub">Customer Intelligence</div>
+  </div>
+  <a href="/" class="nav-item {% if request.endpoint=='index' %}active{% endif %}">
+    <span class="nav-icon">◈</span> Dashboard
+  </a>
+  <a href="/nueva" class="nav-item {% if request.endpoint=='nueva' %}active{% endif %}">
+    <span class="nav-icon">+</span> Nueva opinión
+  </a>
+  <a href="/lista" class="nav-item {% if request.endpoint=='lista' %}active{% endif %}">
+    <span class="nav-icon">≡</span> Todas las opiniones
+  </a>
+  <div class="sidebar-bottom">
+    {% if session.usuario_nombre %}
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div style="width:30px;height:30px;border-radius:50%;background:var(--pink-dim);border:1px solid var(--pink-glow);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--pink);flex-shrink:0">
+        {{ session.usuario_nombre[0].upper() }}
+      </div>
+      <div style="min-width:0">
+        <div style="font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ session.usuario_nombre }}</div>
+        <div style="font-size:10px;color:var(--muted)">Activo</div>
+      </div>
+    </div>
+    <a href="/logout" style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:7px 10px;border-radius:7px;border:1px solid var(--border);transition:.2s;margin-bottom:12px" onmouseover="this.style.color='var(--pink)';this.style.borderColor='var(--pink)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">
+      <span>↩</span> Cerrar sesión
+    </a>
+    {% endif %}
+    <div class="sidebar-tag">Ollama · LLaMA 3</div>
+  </div>
+</aside>
+<main class="main">
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

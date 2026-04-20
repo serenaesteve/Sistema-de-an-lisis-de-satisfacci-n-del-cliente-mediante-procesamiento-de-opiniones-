@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Opinión #{{ op.id }} — s.satisfy{% endblock %}
+{% block head %}
+<style>
+.detail-grid{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:24px}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;margin-bottom:24px;transition:.2s}
+.back-link:hover{color:var(--pink)}
+.big-score-wrap{text-align:center;padding:32px 24px;background:var(--bg3);border-radius:12px;border:1px solid var(--border)}
+.big-score{font-family:'Playfair Display',serif;font-size:72px;font-weight:700;line-height:1}
+.meta-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.meta-row:last-child{border:none}
+.meta-key{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.meta-val{font-size:13px;font-weight:500}
+.content-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:20px;font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap;margin-top:16px}
+.kw-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kw-tag{background:var(--pink-dim);border:1px solid var(--pink-glow);color:var(--pink);font-size:11px;padding:3px 10px;border-radius:20px}
+.score-bar-lg{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin:12px 0}
+.score-bar-lg-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--pink),var(--accent));transition:width .8s ease}
+</style>
+{% endblock %}
+{% block content %}
+<a href="/lista" class="back-link">← Volver a la lista</a>
+
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start">
+  <div>
+    <h1 class="page-title">Opinión <span>#{{ op.id }}</span></h1>
+    <p class="page-sub">{{ op.fuente }} · {{ op.fecha[:16] if op.fecha else '' }}</p>
+  </div>
+  <span class="pill {{ op.sentimiento|lower|replace(' ','-') if op.sentimiento else '' }}" style="font-size:13px;padding:6px 14px">
+    {{ op.sentimiento or 'Sin análisis' }}
+  </span>
+</div>
+
+<div class="detail-grid">
+  <div>
+    <!-- Main content -->
+    <div class="card">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:4px">Contenido original</div>
+      {% if op.remitente %}<div style="font-size:12px;color:var(--muted);margin-bottom:4px">De: <span style="color:var(--text)">{{ op.remitente }}</span></div>{% endif %}
+      {% if op.asunto %}<div style="font-size:12px;color:var(--muted);margin-bottom:8px">Asunto: <span style="color:var(--text)">{{ op.asunto }}</span></div>{% endif %}
+      <div class="content-box">{{ op.contenido }}</div>
+    </div>
+
+    {% if op.resumen %}
+    <div class="card" style="margin-top:16px">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:10px">Resumen IA</div>
+      <div style="font-size:16px;line-height:1.6;color:var(--text)">{{ op.resumen }}</div>
+    </div>
+    {% endif %}
+
+    {% if op.keywords %}
+    <div class="card" style="margin-top:16px">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:10px">Palabras clave</div>
+      <div class="kw-list">
+        {% for kw in op.keywords.split(',') %}
+        <span class="kw-tag">{{ kw.strip() }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="big-score-wrap">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px">Score de satisfacción</div>
+      <div class="big-score" style="color:{% if op.score >= 7 %}var(--green){% elif op.score and op.score >= 4 %}var(--yellow){% else %}var(--red){% endif %}">
+        {{ op.score|round(1) if op.score else '—' }}
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">/ 10.0</div>
+      {% if op.score %}
+      <div class="score-bar-lg"><div class="score-bar-lg-fill" id="scoreBar"></div></div>
+      {% endif %}
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:16px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:12px">Metadatos</div>
+        <div class="meta-row">
+          <span class="meta-key">Fuente</span>
+          <span class="meta-val">{{ op.fuente }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">Categoría</span>
+          <span class="meta-val">{{ op.categoria or '—' }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">Sentimiento</span>
+          <span class="meta-val">{{ op.sentimiento or '—' }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">ID</span>
+          <span class="meta-val">#{{ op.id }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">Fecha</span>
+          <span class="meta-val" style="font-size:11px">{{ op.fecha[:16] if op.fecha else '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="if(confirm('¿Eliminar?')) fetch('/api/delete/{{ op.id }}',{method:'DELETE'}).then(()=>window.location='/lista')" class="btn btn-ghost" style="width:100%;justify-content:center;color:var(--red);border-color:rgba(239,68,68,.3)">
+      ✕ Eliminar opinión
+    </button>
+  </div>
+</div>
+
+<script>
+const score = {{ op.score or 0 }};
+document.getElementById('scoreBar') && (document.getElementById('scoreBar').style.width = (score / 10 * 100) + '%');
+</script>
+{% endblock %}

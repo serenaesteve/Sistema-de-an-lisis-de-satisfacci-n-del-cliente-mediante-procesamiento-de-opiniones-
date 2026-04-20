@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Nueva opinión — s.satisfy{% endblock %}
+{% block head %}
+<style>
+.form-wrap{max-width:680px}
+.form-group{margin-bottom:20px}
+.form-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;font-weight:600}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;outline:none;transition:.2s}
+.form-input:focus{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink-dim)}
+.form-input::placeholder{color:var(--muted)}
+textarea.form-input{resize:vertical;min-height:140px;line-height:1.6}
+select.form-input option{background:var(--bg3)}
+.tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--bg3);padding:4px;border-radius:10px;width:fit-content}
+.tab{padding:8px 20px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s;letter-spacing:.3px}
+.tab.active{background:var(--pink);color:#fff}
+.result-box{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:24px;margin-top:24px;display:none}
+.result-box.show{display:block;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.result-item{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px}
+.result-item-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px}
+.result-item-val{font-size:16px;font-weight:700;color:var(--text)}
+.big-score{font-family:'Playfair Display',serif;font-size:56px;font-weight:700;color:var(--pink);line-height:1}
+.spinner{display:none;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--pink);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Nueva <span>Opinión</span></h1>
+  <p class="page-sub">Introduce una comunicación o feedback de cliente para analizarlo con IA</p>
+</div>
+
+<div class="form-wrap">
+  <!-- Source tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="setFuente(this,'Manual')">✏️ Manual</div>
+    <div class="tab" onclick="setFuente(this,'Email')">✉️ Email</div>
+    <div class="tab" onclick="setFuente(this,'Formulario')">📋 Formulario</div>
+    <div class="tab" onclick="setFuente(this,'Redes Sociales')">💬 RRSS</div>
+  </div>
+  <input type="hidden" id="fuente" value="Manual">
+
+  <div class="card">
+    <!-- Email fields (hidden by default) -->
+    <div id="email-fields" style="display:none">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Remitente</label>
+          <input class="form-input" id="remitente" placeholder="cliente@ejemplo.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Asunto</label>
+          <input class="form-input" id="asunto" placeholder="Asunto del mensaje">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Contenido de la opinión / comunicación</label>
+      <textarea class="form-input" id="contenido" placeholder="Escribe o pega aquí el texto del feedback, email, reseña o comentario del cliente..."></textarea>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:14px;margin-top:8px">
+      <button class="btn btn-pink" onclick="analizar()">
+        <span id="btn-icon">◈</span> Analizar con IA
+      </button>
+      <div class="spinner" id="spinner"></div>
+      <span id="btn-msg" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-box" id="result-box">
+    <div style="display:flex;align-items:flex-start;gap:24px">
+      <div>
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px">Score</div>
+        <div class="big-score" id="res-score">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">/ 10.0</div>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px">Resumen IA</div>
+        <div id="res-resumen" style="font-size:15px;line-height:1.5;color:var(--text)"></div>
+        <div style="margin-top:10px" id="res-pill"></div>
+      </div>
+    </div>
+    <div class="result-grid">
+      <div class="result-item">
+        <div class="result-item-label">Categoría</div>
+        <div class="result-item-val" id="res-cat">—</div>
+      </div>
+      <div class="result-item">
+        <div class="result-item-label">Palabras clave</div>
+        <div class="result-item-val" id="res-kw" style="font-size:13px;font-weight:400;color:var(--muted)">—</div>
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <a id="res-link" href="#" class="btn btn-pink">Ver detalle completo →</a>
+      <button class="btn btn-ghost" onclick="resetForm()">+ Otra opinión</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let lastId = null;
+
+function setFuente(el, val) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('fuente').value = val;
+  document.getElementById('email-fields').style.display = val === 'Email' ? 'block' : 'none';
+}
+
+async function analizar() {
+  const contenido = document.getElementById('contenido').value.trim();
+  if (!contenido) { alert('Escribe algún contenido primero.'); return; }
+
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('btn-msg').textContent = 'Analizando con LLaMA 3...';
+
+  const payload = {
+    fuente: document.getElementById('fuente').value,
+    remitente: document.getElementById('remitente')?.value || '',
+    asunto: document.getElementById('asunto')?.value || '',
+    contenido
+  };
+
+  try {
+    const r = await fetch('/nueva', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await r.json();
+    if (data.ok) showResult(data.analisis);
+  } catch(e) {
+    document.getElementById('btn-msg').textContent = 'Error al conectar con el servidor.';
+  } finally {
+    document.getElementById('spinner').style.display = 'none';
+  }
+}
+
+function showResult(a) {
+  document.getElementById('res-score').textContent = a.score.toFixed(1);
+  document.getElementById('res-resumen').textContent = a.resumen;
+  document.getElementById('res-cat').textContent = a.categoria;
+  document.getElementById('res-kw').textContent = a.keywords;
+  const cls = a.sentimiento.toLowerCase().replace(' ', '-');
+  document.getElementById('res-pill').innerHTML = `<span class="pill ${cls}">${a.sentimiento}</span>`;
+  document.getElementById('btn-msg').textContent = '✓ Guardado correctamente';
+  
+  const box = document.getElementById('result-box');
+  box.classList.add('show');
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetForm() {
+  document.getElementById('contenido').value = '';
+  document.getElementById('btn-msg').textContent = '';
+  document.getElementById('result-box').classList.remove('show');
+}
+</script>
+{% endblock %}
